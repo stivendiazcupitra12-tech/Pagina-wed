@@ -1,0 +1,1523 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="description" content="Sistema de inventario de medicamentos para fundaciones">
+    <meta name="author" content="Fundación">
+    <title>Inventario Medicamentos - Fundación</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #2e7d32;
+            --secondary: #4caf50;
+            --accent: #81c784;
+            --light: #f1f8e9;
+            --dark: #1b5e20;
+            --success: #4caf50;
+            --warning: #ff9800;
+            --danger: #f44336;
+            --admin: #7b1fa2;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: var(--light);
+            color: var(--dark);
+            min-height: 100vh;
+            touch-action: manipulation;
+        }
+        
+        /* Login Screen */
+        .login-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #e8f5e9, #c8e6c9);
+            padding: 20px;
+        }
+        
+        .login-card {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            width: 100%;
+            max-width: 400px;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .login-card h2 {
+            color: var(--primary);
+            margin-bottom: 25px;
+            font-size: 2rem;
+        }
+        
+        .login-form .input-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+        
+        .login-form label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--dark);
+        }
+        
+        .login-form input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+        
+        .login-form input:focus {
+            border-color: var(--secondary);
+            outline: none;
+        }
+        
+        .login-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 14px;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            transition: background 0.3s;
+        }
+        
+        .login-btn:hover {
+            background: var(--secondary);
+        }
+        
+        /* Main App */
+        .app-container {
+            display: none;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        header {
+            background: var(--primary);
+            color: white;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .user-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: var(--accent);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: var(--dark);
+            font-size: 0.9rem;
+        }
+        
+        .user-role {
+            font-size: 0.8rem;
+            opacity: 0.9;
+            display: none;
+        }
+        
+        .logout-btn {
+            background: none;
+            border: 2px solid white;
+            color: white;
+            padding: 6px 12px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            font-size: 0.9rem;
+        }
+        
+        .logout-btn:hover {
+            background: white;
+            color: var(--primary);
+        }
+        
+        .nav-tabs {
+            display: flex;
+            background: white;
+            padding: 0 15px;
+            border-bottom: 2px solid #e0e0e0;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+        
+        .nav-tab {
+            padding: 12px 15px;
+            cursor: pointer;
+            font-weight: 600;
+            color: #666;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+            white-space: nowrap;
+            min-width: 100px;
+            text-align: center;
+            font-size: 0.95rem;
+        }
+        
+        .nav-tab.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+        }
+        
+        .nav-tab.admin {
+            color: var(--admin);
+        }
+        
+        .nav-tab.admin.active {
+            color: var(--admin);
+            border-bottom-color: var(--admin);
+        }
+        
+        .main-content {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+        
+        /* Sidebar - Mobile first approach */
+        .sidebar {
+            width: 100%;
+            height: auto;
+            max-height: 180px;
+            background: white;
+            padding: 15px 0;
+            box-shadow: 3px 0 10px rgba(0, 0, 0, 0.1);
+            overflow-y: auto;
+            display: none;
+        }
+        
+        .sidebar.active {
+            display: block;
+        }
+        
+        .sidebar-title {
+            padding: 0 15px 12px;
+            color: var(--primary);
+            font-size: 1.1rem;
+            font-weight: 600;
+            border-bottom: 1px solid #eee;
+            margin-bottom: 12px;
+        }
+        
+        .lab-item {
+            padding: 10px 15px;
+            cursor: pointer;
+            transition: background 0.2s;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.95rem;
+        }
+        
+        .lab-item:hover {
+            background: #f1f8e9;
+        }
+        
+        .lab-item.active {
+            background: var(--primary);
+            color: white;
+        }
+        
+        /* Content Areas */
+        .content-area {
+            flex: 1;
+            padding: 20px 15px;
+            overflow-y: auto;
+            display: none;
+        }
+        
+        .content-area.active {
+            display: block;
+        }
+        
+        /* Search Section */
+        .search-container {
+            margin-bottom: 20px;
+        }
+        
+        .search-box {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .search-box input {
+            flex: 1;
+            padding: 12px 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+        
+        .search-box input:focus {
+            border-color: var(--secondary);
+            outline: none;
+        }
+        
+        .search-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 0 20px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s;
+            font-size: 0.95rem;
+        }
+        
+        .search-btn:hover {
+            background: var(--secondary);
+        }
+        
+        .medicines-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 15px;
+        }
+        
+        .medicine-card {
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+            border-left: 3px solid var(--secondary);
+            position: relative;
+        }
+        
+        .medicine-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.15);
+        }
+        
+        .delete-btn {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            background: var(--danger);
+            color: white;
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            opacity: 0;
+            transition: opacity 0.3s;
+            font-size: 0.8rem;
+        }
+        
+        .medicine-card:hover .delete-btn {
+            opacity: 1;
+        }
+        
+        .medicine-image {
+            height: 120px;
+            background: #f8f9fa;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            color: var(--primary);
+        }
+        
+        .medicine-info {
+            padding: 15px;
+        }
+        
+        .medicine-name {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 6px;
+            color: var(--dark);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        
+        .medicine-lab {
+            color: var(--secondary);
+            font-weight: 600;
+            margin-bottom: 10px;
+            font-size: 0.9rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        
+        .medicine-details {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px dashed #eee;
+        }
+        
+        .quantity-info, .expiry-info {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .quantity-label, .expiry-label {
+            font-size: 0.8rem;
+            color: #666;
+        }
+        
+        .quantity-value, .expiry-value {
+            font-weight: 700;
+            color: var(--primary);
+            font-size: 0.9rem;
+        }
+        
+        .near-expiry {
+            color: var(--warning);
+        }
+        
+        .expired {
+            color: var(--danger);
+        }
+        
+        .action-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 7px 12px;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 12px;
+            width: 100%;
+            transition: background 0.3s;
+            font-size: 0.95rem;
+        }
+        
+        .action-btn:hover {
+            background: var(--secondary);
+        }
+        
+        /* Add Medicine Form */
+        .add-medicine-form {
+            max-width: 100%;
+            margin: 0 auto;
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .form-title {
+            text-align: center;
+            margin-bottom: 20px;
+            color: var(--primary);
+            font-size: 1.3rem;
+        }
+        
+        .form-group {
+            margin-bottom: 18px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--dark);
+            font-size: 0.95rem;
+        }
+        
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+        
+        .form-group input:focus,
+        .form-group select:focus {
+            border-color: var(--secondary);
+            outline: none;
+        }
+        
+        .submit-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            transition: background 0.3s;
+        }
+        
+        .submit-btn:hover {
+            background: var(--secondary);
+        }
+        
+        /* Admin Notice */
+        .admin-notice {
+            background: rgba(123, 31, 162, 0.1);
+            border-left: 4px solid var(--admin);
+            padding: 12px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            color: var(--admin);
+            font-size: 0.95rem;
+        }
+        
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .modal-content {
+            background: white;
+            border-radius: 15px;
+            width: 100%;
+            max-width: 450px;
+            padding: 25px;
+            position: relative;
+        }
+        
+        .close-modal {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            font-size: 1.3rem;
+            cursor: pointer;
+            color: #999;
+        }
+        
+        .modal h3 {
+            margin-bottom: 18px;
+            color: var(--primary);
+            font-size: 1.3rem;
+        }
+        
+        .modal-form .input-group {
+            margin-bottom: 18px;
+        }
+        
+        .modal-form label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+        
+        .modal-form input {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+        
+        .modal-btns {
+            display: flex;
+            gap: 12px;
+            margin-top: 18px;
+        }
+        
+        .modal-btn {
+            flex: 1;
+            padding: 10px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            font-size: 0.95rem;
+        }
+        
+        .confirm-btn {
+            background: var(--success);
+            color: white;
+        }
+        
+        .cancel-btn {
+            background: #f1f1f1;
+            color: var(--dark);
+        }
+        
+        .delete-confirm-btn {
+            background: var(--danger);
+            color: white;
+        }
+        
+        /* Notifications */
+        .notification {
+            position: fixed;
+            top: 15px;
+            right: 15px;
+            padding: 12px 20px;
+            border-radius: 8px;
+            color: white;
+            font-weight: 600;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            z-index: 2000;
+            display: none;
+            font-size: 0.95rem;
+        }
+        
+        .notification.warning {
+            background: var(--warning);
+        }
+        
+        .notification.success {
+            background: var(--success);
+        }
+        
+        .notification.error {
+            background: var(--danger);
+        }
+        
+        /* Toggle button for mobile sidebar */
+        .toggle-sidebar {
+            display: none;
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            margin-right: 10px;
+        }
+        
+        /* Desktop styles */
+        @media (min-width: 769px) {
+            .toggle-sidebar {
+                display: none;
+            }
+            
+            .sidebar {
+                display: block !important;
+                width: 250px;
+                max-height: none;
+                padding: 20px 0;
+            }
+            
+            .user-role {
+                display: block;
+            }
+            
+            .medicines-grid {
+                grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+                gap: 25px;
+            }
+            
+            .medicine-image {
+                height: 180px;
+                font-size: 3rem;
+            }
+            
+            .medicine-name {
+                font-size: 1.3rem;
+            }
+            
+            .header {
+                padding: 15px 30px;
+            }
+            
+            .nav-tabs {
+                padding: 0 30px;
+            }
+            
+            .nav-tab {
+                padding: 15px 25px;
+                min-width: 120px;
+                font-size: 1rem;
+            }
+            
+            .content-area {
+                padding: 25px;
+            }
+        }
+        
+        /* Prevent zoom on iOS */
+        @supports (-webkit-touch-callout: none) {
+            input[type="text"],
+            input[type="password"],
+            input[type="email"],
+            input[type="number"],
+            input[type="search"],
+            input[type="tel"],
+            input[type="url"],
+            textarea,
+            select {
+                font-size: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Login Screen -->
+    <div class="login-container" id="loginScreen">
+        <div class="login-card">
+            <h2><i class="fas fa-clinic-medical"></i> Inventario Medicamentos</h2>
+            <form class="login-form" id="loginForm">
+                <div class="input-group">
+                    <label for="username">Usuario</label>
+                    <input type="text" id="username" placeholder="Ingrese su nombre de usuario" required autocomplete="off">
+                </div>
+                <div class="input-group">
+                    <label for="password">Contraseña</label>
+                    <input type="password" id="password" placeholder="Ingrese su contraseña" required autocomplete="off">
+                </div>
+                <button type="submit" class="login-btn">Iniciar Sesión</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Main App -->
+    <div class="app-container" id="appContainer">
+        <header>
+            <button class="toggle-sidebar" id="toggleSidebar">
+                <i class="fas fa-bars"></i>
+            </button>
+            <h1><i class="fas fa-pills"></i> Inventario</h1>
+            <div class="user-info">
+                <div class="user-avatar" id="userAvatar">L</div>
+                <div>
+                    <span id="userName">Luis</span>
+                    <div class="user-role" id="userRole">Administrador</div>
+                </div>
+                <button class="logout-btn" id="logoutBtn">Cerrar</button>
+            </div>
+        </header>
+        
+        <div class="nav-tabs" id="navTabs">
+            <div class="nav-tab active" data-tab="inventory">Inventario</div>
+            <!-- Admin tabs will be added dynamically -->
+        </div>
+        
+        <div class="main-content">
+            <!-- Inventory Tab -->
+            <div class="content-area active" id="inventoryTab">
+                <div class="sidebar" id="sidebar">
+                    <div class="sidebar-title">Laboratorios</div>
+                    <div class="lab-list" id="labList">
+                        <!-- Labs will be populated here -->
+                    </div>
+                </div>
+                
+                <div class="content-area-inner">
+                    <div class="search-container">
+                        <div class="search-box">
+                            <input type="text" id="searchInput" placeholder="Buscar medicamento...">
+                            <button class="search-btn" id="searchBtn"><i class="fas fa-search"></i></button>
+                        </div>
+                    </div>
+                    
+                    <div class="medicines-grid" id="medicinesGrid">
+                        <!-- Medicines will be populated here -->
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Add Medicine Tab -->
+            <div class="content-area" id="addTab">
+                <div class="admin-notice">
+                    <i class="fas fa-shield-alt"></i> <strong>Área de Administrador:</strong> Solo los administradores pueden agregar medicamentos.
+                </div>
+                <div class="add-medicine-form">
+                    <h2 class="form-title">Agregar Nuevo Medicamento</h2>
+                    <form id="addMedicineForm">
+                        <div class="form-group">
+                            <label for="newMedName">Nombre del Medicamento</label>
+                            <input type="text" id="newMedName" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="newMedLab">Laboratorio</label>
+                            <input type="text" id="newMedLab" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="newMedQuantity">Cantidad</label>
+                            <input type="number" id="newMedQuantity" min="1" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="newMedUnit">Unidad</label>
+                            <select id="newMedUnit" required>
+                                <option value="ml">ml</option>
+                                <option value="g">g</option>
+                                <option value="l">l</option>
+                                <option value="unidades">unidades</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="newMedExpiry">Fecha de Vencimiento</label>
+                            <input type="date" id="newMedExpiry" required>
+                        </div>
+                        <button type="submit" class="submit-btn">Agregar Medicamento</button>
+                    </form>
+                </div>
+            </div>
+            
+            <!-- Delete Medicine Tab (Admin only) -->
+            <div class="content-area" id="deleteTab">
+                <div class="admin-notice">
+                    <i class="fas fa-shield-alt"></i> <strong>Área de Administrador:</strong> Solo los administradores pueden eliminar medicamentos.
+                </div>
+                <div class="search-container">
+                    <div class="search-box">
+                        <input type="text" id="deleteSearchInput" placeholder="Buscar medicamento para eliminar...">
+                        <button class="search-btn" id="deleteSearchBtn"><i class="fas fa-search"></i></button>
+                    </div>
+                </div>
+                
+                <div class="medicines-grid" id="deleteMedicinesGrid">
+                    <!-- Medicines for deletion will be populated here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Withdraw Modal -->
+    <div class="modal" id="withdrawModal">
+        <div class="modal-content">
+            <span class="close-modal" id="closeModal">&times;</span>
+            <h3>Retirar Medicamento</h3>
+            <form class="modal-form" id="withdrawForm">
+                <div class="input-group">
+                    <label for="medicineName">Medicamento</label>
+                    <input type="text" id="medicineName" readonly>
+                </div>
+                <div class="input-group">
+                    <label for="currentQuantity">Cantidad Disponible</label>
+                    <input type="text" id="currentQuantity" readonly>
+                </div>
+                <div class="input-group">
+                    <label for="withdrawQuantity">Cantidad a Retirar</label>
+                    <input type="number" id="withdrawQuantity" min="1" required>
+                </div>
+                <div class="input-group">
+                    <label for="expiryDate">Fecha de Vencimiento</label>
+                    <input type="text" id="expiryDate" readonly>
+                </div>
+                <div class="modal-btns">
+                    <button type="button" class="modal-btn cancel-btn" id="cancelWithdraw">Cancelar</button>
+                    <button type="submit" class="modal-btn confirm-btn">Confirmar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div class="modal" id="deleteModal">
+        <div class="modal-content">
+            <span class="close-modal" id="closeDeleteModal">&times;</span>
+            <h3>Eliminar Medicamento</h3>
+            <p>¿Está seguro que desea eliminar el medicamento <strong id="deleteMedName"></strong>? Esta acción no se puede deshacer.</p>
+            <div class="modal-btns">
+                <button type="button" class="modal-btn cancel-btn" id="cancelDelete">Cancelar</button>
+                <button type="button" class="modal-btn delete-confirm-btn" id="confirmDelete">Eliminar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notifications -->
+    <div class="notification warning" id="warningNotification">Algunos medicamentos están próximos a vencerse!</div>
+    <div class="notification success" id="successNotification">Operación realizada correctamente</div>
+    <div class="notification error" id="errorNotification">Acceso denegado: Función solo para administradores</div>
+
+    <script>
+        // Usuarios actualizados - ¡Héctor ahora es administrador!
+        const users = {
+            // Administradores (4 en total)
+            "Luis": { password: "luis123", role: "admin" },
+            "Alan": { password: "alan123", role: "admin" },
+            "Karol": { password: "karol123", role: "admin" },
+            "Héctor": { password: "hector123", role: "admin" },
+            // Usuarios regulares (3)
+            "Stiven": { password: "stiven", role: "user" },
+        };
+        
+        let currentUser = null;
+        let currentUserRole = null;
+        let currentMedicines = [];
+        let nextId = 9; // Start after the sample data
+        
+        // Sample medicine data
+        const medicinesData = [
+            {
+                id: 1,
+                name: "Paracetamol",
+                lab: "Bayer",
+                quantity: 150,
+                unit: "g",
+                expiry: "2025-12-15",
+                image: "💊"
+            },
+            {
+                id: 2,
+                name: "Ibuprofeno",
+                lab: "Bayer",
+                quantity: 200,
+                unit: "ml",
+                expiry: "2024-08-20",
+                image: "💊"
+            },
+            {
+                id: 3,
+                name: "Amoxicilina",
+                lab: "Pfizer",
+                quantity: 75,
+                unit: "g",
+                expiry: "2024-06-10",
+                image: "💊"
+            },
+            {
+                id: 4,
+                name: "Omeprazol",
+                lab: "Pfizer",
+                quantity: 120,
+                unit: "g",
+                expiry: "2026-03-22",
+                image: "💊"
+            },
+            {
+                id: 5,
+                name: "Loratadina",
+                lab: "Roche",
+                quantity: 90,
+                unit: "ml",
+                expiry: "2025-09-30",
+                image: "💊"
+            },
+            {
+                id: 6,
+                name: "Diclofenaco",
+                lab: "Roche",
+                quantity: 60,
+                unit: "g",
+                expiry: "2024-05-15",
+                image: "💊"
+            },
+            {
+                id: 7,
+                name: "Cetirizina",
+                lab: "Sanofi",
+                quantity: 110,
+                unit: "ml",
+                expiry: "2025-11-05",
+                image: "💊"
+            },
+            {
+                id: 8,
+                name: "Metformina",
+                lab: "Sanofi",
+                quantity: 200,
+                unit: "g",
+                expiry: "2026-01-18",
+                image: "💊"
+            }
+        ];
+        
+        // DOM Elements
+        const loginScreen = document.getElementById('loginScreen');
+        const appContainer = document.getElementById('appContainer');
+        const loginForm = document.getElementById('loginForm');
+        const logoutBtn = document.getElementById('logoutBtn');
+        const userAvatar = document.getElementById('userAvatar');
+        const userName = document.getElementById('userName');
+        const userRole = document.getElementById('userRole');
+        const searchInput = document.getElementById('searchInput');
+        const searchBtn = document.getElementById('searchBtn');
+        const medicinesGrid = document.getElementById('medicinesGrid');
+        const labList = document.getElementById('labList');
+        const withdrawModal = document.getElementById('withdrawModal');
+        const closeModal = document.getElementById('closeModal');
+        const withdrawForm = document.getElementById('withdrawForm');
+        const cancelWithdraw = document.getElementById('cancelWithdraw');
+        const warningNotification = document.getElementById('warningNotification');
+        const successNotification = document.getElementById('successNotification');
+        const errorNotification = document.getElementById('errorNotification');
+        const navTabs = document.getElementById('navTabs');
+        const inventoryTab = document.getElementById('inventoryTab');
+        const addTab = document.getElementById('addTab');
+        const deleteTab = document.getElementById('deleteTab');
+        const addMedicineForm = document.getElementById('addMedicineForm');
+        const deleteSearchInput = document.getElementById('deleteSearchInput');
+        const deleteSearchBtn = document.getElementById('deleteSearchBtn');
+        const deleteMedicinesGrid = document.getElementById('deleteMedicinesGrid');
+        const deleteModal = document.getElementById('deleteModal');
+        const closeDeleteModal = document.getElementById('closeDeleteModal');
+        const cancelDelete = document.getElementById('cancelDelete');
+        const confirmDelete = document.getElementById('confirmDelete');
+        const deleteMedName = document.getElementById('deleteMedName');
+        const toggleSidebar = document.getElementById('toggleSidebar');
+        const sidebar = document.getElementById('sidebar');
+        
+        let medToDelete = null;
+        
+        // Initialize the app
+        function initApp() {
+            // Set up event listeners
+            loginForm.addEventListener('submit', handleLogin);
+            logoutBtn.addEventListener('click', handleLogout);
+            searchBtn.addEventListener('click', performSearch);
+            searchInput.addEventListener('keyup', (e) => {
+                if (e.key === 'Enter') performSearch();
+            });
+            closeModal.addEventListener('click', () => withdrawModal.style.display = 'none');
+            cancelWithdraw.addEventListener('click', () => withdrawModal.style.display = 'none');
+            withdrawForm.addEventListener('submit', handleWithdraw);
+            addMedicineForm.addEventListener('submit', handleAddMedicine);
+            deleteSearchBtn.addEventListener('click', performDeleteSearch);
+            deleteSearchInput.addEventListener('keyup', (e) => {
+                if (e.key === 'Enter') performDeleteSearch();
+            });
+            closeDeleteModal.addEventListener('click', () => {
+                deleteModal.style.display = 'none';
+                medToDelete = null;
+            });
+            cancelDelete.addEventListener('click', () => {
+                deleteModal.style.display = 'none';
+                medToDelete = null;
+            });
+            confirmDelete.addEventListener('click', handleDeleteMedicine);
+            toggleSidebar.addEventListener('click', toggleMobileSidebar);
+            
+            // Populate labs
+            populateLabs();
+            
+            // Show all medicines initially
+            displayMedicines(medicinesData);
+            
+            // Check for near expiry
+            checkNearExpiry();
+        }
+        
+        // Toggle mobile sidebar
+        function toggleMobileSidebar() {
+            sidebar.classList.toggle('active');
+        }
+        
+        // Handle login
+        function handleLogin(e) {
+            e.preventDefault();
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value;
+            
+            if (users[username] && users[username].password === password) {
+                currentUser = username;
+                currentUserRole = users[username].role;
+                loginScreen.style.display = 'none';
+                appContainer.style.display = 'flex';
+                
+                // Update user info
+                userName.textContent = username;
+                userAvatar.textContent = username.charAt(0);
+                userRole.textContent = currentUserRole === 'admin' ? 'Administrador' : 'Usuario';
+                
+                // Setup admin tabs if needed
+                setupAdminTabs();
+            } else {
+                alert('Usuario o contraseña incorrectos');
+            }
+        }
+        
+        // Setup admin tabs
+        function setupAdminTabs() {
+            if (currentUserRole === 'admin') {
+                // Add add medicine tab
+                const addTabEl = document.createElement('div');
+                addTabEl.className = 'nav-tab admin';
+                addTabEl.textContent = 'Agregar';
+                addTabEl.dataset.tab = 'add';
+                navTabs.appendChild(addTabEl);
+                
+                // Add delete tab
+                const deleteTabEl = document.createElement('div');
+                deleteTabEl.className = 'nav-tab admin';
+                deleteTabEl.textContent = 'Eliminar';
+                deleteTabEl.dataset.tab = 'delete';
+                navTabs.appendChild(deleteTabEl);
+                
+                // IMPORTANT: Re-attach event listeners to ALL tabs including the new ones
+                attachTabEventListeners();
+            }
+        }
+        
+        // Attach event listeners to all tabs
+        function attachTabEventListeners() {
+            // Remove existing listeners first to avoid duplicates
+            document.querySelectorAll('.nav-tab').forEach(tab => {
+                const tabName = tab.dataset.tab;
+                // Remove any existing click listeners
+                const newTab = tab.cloneNode(true);
+                tab.parentNode.replaceChild(newTab, tab);
+                
+                // Add fresh event listener
+                newTab.addEventListener('click', () => {
+                    setActiveTab(tabName);
+                    // Close sidebar on mobile when switching tabs
+                    if (window.innerWidth <= 768) {
+                        sidebar.classList.remove('active');
+                    }
+                });
+            });
+        }
+        
+        // Set active tab
+        function setActiveTab(tabName) {
+            // Remove active class from all tabs
+            document.querySelectorAll('.nav-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Add active class to clicked tab
+            const targetTab = document.querySelector(`.nav-tab[data-tab="${tabName}"]`);
+            if (targetTab) {
+                targetTab.classList.add('active');
+            }
+            
+            // Hide all content areas
+            document.querySelectorAll('.content-area').forEach(area => {
+                area.classList.remove('active');
+            });
+            
+            // Show selected content area
+            if (tabName === 'inventory') {
+                inventoryTab.classList.add('active');
+                displayMedicines(medicinesData);
+            } else if (tabName === 'add') {
+                addTab.classList.add('active');
+            } else if (tabName === 'delete') {
+                deleteTab.classList.add('active');
+                displayMedicinesForDeletion(medicinesData);
+            }
+        }
+        
+        // Handle logout
+        function handleLogout() {
+            currentUser = null;
+            currentUserRole = null;
+            appContainer.style.display = 'none';
+            loginScreen.style.display = 'flex';
+            document.getElementById('username').value = '';
+            document.getElementById('password').value = '';
+            
+            // Remove admin tabs
+            const adminTabs = document.querySelectorAll('.nav-tab.admin');
+            adminTabs.forEach(tab => tab.remove());
+        }
+        
+        // Populate labs list
+        function populateLabs() {
+            const labs = [...new Set(medicinesData.map(m => m.lab))].sort();
+            labList.innerHTML = '';
+            
+            labs.forEach(lab => {
+                const labItem = document.createElement('div');
+                labItem.className = 'lab-item';
+                labItem.textContent = lab;
+                labItem.addEventListener('click', () => filterByLab(lab));
+                labList.appendChild(labItem);
+            });
+        }
+        
+        // Filter medicines by lab
+        function filterByLab(lab) {
+            const filtered = medicinesData.filter(m => m.lab === lab);
+            displayMedicines(filtered);
+            
+            // Highlight active lab
+            document.querySelectorAll('.lab-item').forEach(item => {
+                item.classList.remove('active');
+                if (item.textContent === lab) {
+                    item.classList.add('active');
+                }
+            });
+            
+            // Close sidebar on mobile after selection
+            if (window.innerWidth <= 768) {
+                sidebar.classList.remove('active');
+            }
+        }
+        
+        // Perform search
+        function performSearch() {
+            const searchTerm = searchInput.value.trim().toLowerCase();
+            
+            if (searchTerm === '') {
+                displayMedicines(medicinesData);
+                return;
+            }
+            
+            const filtered = medicinesData.filter(m => 
+                m.name.toLowerCase().includes(searchTerm) || 
+                m.lab.toLowerCase().includes(searchTerm)
+            );
+            
+            displayMedicines(filtered);
+        }
+        
+        // Perform delete search
+        function performDeleteSearch() {
+            const searchTerm = deleteSearchInput.value.trim().toLowerCase();
+            
+            if (searchTerm === '') {
+                displayMedicinesForDeletion(medicinesData);
+                return;
+            }
+            
+            const filtered = medicinesData.filter(m => 
+                m.name.toLowerCase().includes(searchTerm) || 
+                m.lab.toLowerCase().includes(searchTerm)
+            );
+            
+            displayMedicinesForDeletion(filtered);
+        }
+        
+        // Display medicines
+        function displayMedicines(medicines) {
+            medicinesGrid.innerHTML = '';
+            currentMedicines = medicines;
+            
+            if (medicines.length === 0) {
+                medicinesGrid.innerHTML = '<p style="grid-column: 1/-1; text-align: center; padding: 30px 10px; color: #666; font-size: 0.95rem;">No se encontraron medicamentos</p>';
+                return;
+            }
+            
+            // Sort alphabetically
+            medicines.sort((a, b) => a.name.localeCompare(b.name));
+            
+            medicines.forEach(med => {
+                const card = createMedicineCard(med);
+                medicinesGrid.appendChild(card);
+            });
+        }
+        
+        // Display medicines for deletion (admin only)
+        function displayMedicinesForDeletion(medicines) {
+            deleteMedicinesGrid.innerHTML = '';
+            
+            if (medicines.length === 0) {
+                deleteMedicinesGrid.innerHTML = '<p style="grid-column: 1/-1; text-align: center; padding: 30px 10px; color: #666; font-size: 0.95rem;">No se encontraron medicamentos</p>';
+                return;
+            }
+            
+            // Sort alphabetically
+            medicines.sort((a, b) => a.name.localeCompare(b.name));
+            
+            medicines.forEach(med => {
+                const card = createMedicineCardForDeletion(med);
+                deleteMedicinesGrid.appendChild(card);
+            });
+        }
+        
+        // Create medicine card
+        function createMedicineCard(med) {
+            const card = document.createElement('div');
+            card.className = 'medicine-card';
+            
+            // Check expiry status
+            const today = new Date();
+            const expiryDate = new Date(med.expiry);
+            const daysDiff = Math.ceil((expiryDate - today) / (1000 * 60 * 60 * 24));
+            let expiryClass = '';
+            let expiryText = med.expiry;
+            
+            if (daysDiff < 0) {
+                expiryClass = 'expired';
+                expiryText += ' (VENCIDO)';
+            } else if (daysDiff <= 30) {
+                expiryClass = 'near-expiry';
+                expiryText += ` (${daysDiff} días)`;
+            }
+            
+            card.innerHTML = `
+                <div class="medicine-image">${med.image}</div>
+                <div class="medicine-info">
+                    <div class="medicine-name">${med.name}</div>
+                    <div class="medicine-lab">${med.lab}</div>
+                    <div class="medicine-details">
+                        <div class="quantity-info">
+                            <span class="quantity-label">Cantidad:</span>
+                            <span class="quantity-value">${med.quantity} ${med.unit}</span>
+                        </div>
+                        <div class="expiry-info">
+                            <span class="expiry-label">Vence:</span>
+                            <span class="expiry-value ${expiryClass}">${expiryText}</span>
+                        </div>
+                    </div>
+                    <button class="action-btn" onclick="openWithdrawModal(${med.id})">
+                        <i class="fas fa-prescription-bottle"></i> Retirar
+                    </button>
+                </div>
+            `;
+            
+            return card;
+        }
+        
+        // Create medicine card for deletion (admin only)
+        function createMedicineCardForDeletion(med) {
+            const card = document.createElement('div');
+            card.className = 'medicine-card';
+            
+            // Check expiry status
+            const today = new Date();
+            const expiryDate = new Date(med.expiry);
+            const daysDiff = Math.ceil((expiryDate - today) / (1000 * 60 * 60 * 24));
+            let expiryClass = '';
+            let expiryText = med.expiry;
+            
+            if (daysDiff < 0) {
+                expiryClass = 'expired';
+                expiryText += ' (VENCIDO)';
+            } else if (daysDiff <= 30) {
+                expiryClass = 'near-expiry';
+                expiryText += ` (${daysDiff} días)`;
+            }
+            
+            card.innerHTML = `
+                <div class="delete-btn" onclick="openDeleteModal(${med.id})">
+                    <i class="fas fa-trash"></i>
+                </div>
+                <div class="medicine-image">${med.image}</div>
+                <div class="medicine-info">
+                    <div class="medicine-name">${med.name}</div>
+                    <div class="medicine-lab">${med.lab}</div>
+                    <div class="medicine-details">
+                        <div class="quantity-info">
+                            <span class="quantity-label">Cantidad:</span>
+                            <span class="quantity-value">${med.quantity} ${med.unit}</span>
+                        </div>
+                        <div class="expiry-info">
+                            <span class="expiry-label">Vence:</span>
+                            <span class="expiry-value ${expiryClass}">${expiryText}</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            return card;
+        }
+        
+        // Open withdraw modal
+        window.openWithdrawModal = function(medId) {
+            const med = medicinesData.find(m => m.id === medId);
+            if (!med) return;
+            
+            document.getElementById('medicineName').value = med.name;
+            document.getElementById('currentQuantity').value = `${med.quantity} ${med.unit}`;
+            document.getElementById('expiryDate').value = med.expiry;
+            document.getElementById('withdrawQuantity').value = '';
+            document.getElementById('withdrawQuantity').max = med.quantity;
+            
+            withdrawModal.style.display = 'flex';
+        };
+        
+        // Open delete modal
+        window.openDeleteModal = function(medId) {
+            if (currentUserRole !== 'admin') {
+                showErrorNotification();
+                return;
+            }
+            
+            const med = medicinesData.find(m => m.id === medId);
+            if (!med) return;
+            
+            medToDelete = med;
+            deleteMedName.textContent = med.name;
+            deleteModal.style.display = 'flex';
+        };
+        
+        // Handle withdraw
+        function handleWithdraw(e) {
+            e.preventDefault();
+            const quantity = parseInt(document.getElementById('withdrawQuantity').value);
+            const medName = document.getElementById('medicineName').value;
+            const med = medicinesData.find(m => m.name === medName);
+            
+            if (!med) return;
+            
+            if (quantity > med.quantity) {
+                alert('La cantidad a retirar no puede ser mayor que la disponible');
+                return;
+            }
+            
+            // Update inventory
+            med.quantity -= quantity;
+            
+            // Update display
+            displayMedicines(currentMedicines);
+            
+            // Close modal
+            withdrawModal.style.display = 'none';
+            
+            // Show success notification
+            showSuccessNotification('Inventario actualizado correctamente');
+            
+            // Check for near expiry again
+            checkNearExpiry();
+        }
+        
+        // Handle add medicine
+        function handleAddMedicine(e) {
+            e.preventDefault();
+            
+            // Check if user is admin
+            if (currentUserRole !== 'admin') {
+                showErrorNotification();
+                return;
+            }
+            
+            const name = document.getElementById('newMedName').value.trim();
+            const lab = document.getElementById('newMedLab').value.trim();
+            const quantity = parseInt(document.getElementById('newMedQuantity').value);
+            const unit = document.getElementById('newMedUnit').value;
+            const expiry = document.getElementById('newMedExpiry').value;
+            
+            // Validate
+            if (!name || !lab || !quantity || !unit || !expiry) {
+                alert('Por favor complete todos los campos');
+                return;
+            }
+            
+            // Create new medicine object
+            const newMed = {
+                id: nextId++,
+                name: name,
+                lab: lab,
+                quantity: quantity,
+                unit: unit,
+                expiry: expiry,
+                image: "💊"
+            };
+            
+            // Add to medicines data
+            medicinesData.push(newMed);
+            
+            // Update labs list
+            populateLabs();
+            
+            // Show success message
+            showSuccessNotification('Medicamento agregado correctamente');
+            
+            // Reset form
+            addMedicineForm.reset();
+            
+            // Switch to inventory tab
+            setActiveTab('inventory');
+        }
+        
+        // Handle delete medicine
+        function handleDeleteMedicine() {
+            if (!medToDelete) return;
+            
+            // Remove medicine from data
+            const index = medicinesData.findIndex(m => m.id === medToDelete.id);
+            if (index !== -1) {
+                medicinesData.splice(index, 1);
+            }
+            
+            // Update labs list
+            populateLabs();
+            
+            // Close modal
+            deleteModal.style.display = 'none';
+            medToDelete = null;
+            
+            // Show success message
+            showSuccessNotification('Medicamento eliminado correctamente');
+            
+            // Refresh delete view
+            displayMedicinesForDeletion(medicinesData);
+            
+            // Also refresh inventory view if needed
+            if (document.querySelector('.nav-tab.active').dataset.tab === 'inventory') {
+                displayMedicines(medicinesData);
+            }
+        }
+        
+        // Check for near expiry medicines
+        function checkNearExpiry() {
+            const today = new Date();
+            const nearExpiry = medicinesData.some(med => {
+                const expiryDate = new Date(med.expiry);
+                const daysDiff = Math.ceil((expiryDate - today) / (1000 * 60 * 60 * 24));
+                return daysDiff > 0 && daysDiff <= 30;
+            });
+            
+            if (nearExpiry) {
+                warningNotification.style.display = 'block';
+                setTimeout(() => {
+                    warningNotification.style.display = 'none';
+                }, 5000);
+            }
+        }
+        
+        // Show notifications
+        function showSuccessNotification(message) {
+            successNotification.textContent = message;
+            successNotification.style.display = 'block';
+            setTimeout(() => {
+                successNotification.style.display = 'none';
+            }, 3000);
+        }
+        
+        function showErrorNotification() {
+            errorNotification.style.display = 'block';
+            setTimeout(() => {
+                errorNotification.style.display = 'none';
+            }, 3000);
+        }
+        
+        // Initialize the app when page loads
+        window.onload = initApp;
+        
+        // Handle window resize for mobile/desktop switching
+        window.addEventListener('resize', function() {
+            if (window.innerWidth > 768) {
+                sidebar.classList.add('active');
+            }
+        });
+    </script>
+</body>
+</html>
