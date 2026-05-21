@@ -1,0 +1,1292 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="description" content="Sistema de inventario de medicamentos para fundaciones">
+    <meta name="author" content="Fundación">
+    <title>Inventario Medicamentos - Fundación</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #2e7d32;
+            --secondary: #4caf50;
+            --accent: #81c784;
+            --light: #f1f8e9;
+            --dark: #1b5e20;
+            --success: #4caf50;
+            --warning: #ff9800;
+            --danger: #f44336;
+            --admin: #7b1fa2;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: var(--light);
+            color: var(--dark);
+            min-height: 100vh;
+            touch-action: manipulation;
+        }
+        
+        /* Login Screen */
+        .login-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #e8f5e9, #c8e6c9);
+            padding: 20px;
+        }
+        
+        .login-card {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            width: 100%;
+            max-width: 400px;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .login-card h2 {
+            color: var(--primary);
+            margin-bottom: 25px;
+            font-size: 2rem;
+        }
+        
+        .login-form .input-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+        
+        .login-form label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--dark);
+        }
+        
+        .login-form input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+        
+        .login-form input:focus {
+            border-color: var(--secondary);
+            outline: none;
+        }
+        
+        .login-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 14px;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            transition: background 0.3s;
+        }
+        
+        .login-btn:hover {
+            background: var(--secondary);
+        }
+        
+        /* Main App */
+        .app-container {
+            display: none;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        header {
+            background: var(--primary);
+            color: white;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .user-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: var(--accent);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: var(--dark);
+            font-size: 0.9rem;
+        }
+        
+        .user-role {
+            font-size: 0.8rem;
+            opacity: 0.9;
+            display: none;
+        }
+        
+        .logout-btn {
+            background: none;
+            border: 2px solid white;
+            color: white;
+            padding: 6px 12px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            font-size: 0.9rem;
+        }
+        
+        .logout-btn:hover {
+            background: white;
+            color: var(--primary);
+        }
+        
+        .nav-tabs {
+            display: flex;
+            background: white;
+            padding: 0 15px;
+            border-bottom: 2px solid #e0e0e0;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+        
+        .nav-tab {
+            padding: 12px 15px;
+            cursor: pointer;
+            font-weight: 600;
+            color: #666;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+            white-space: nowrap;
+            min-width: 100px;
+            text-align: center;
+            font-size: 0.95rem;
+        }
+        
+        .nav-tab.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+        }
+        
+        .nav-tab.admin {
+            color: var(--admin);
+        }
+        
+        .nav-tab.admin.active {
+            color: var(--admin);
+            border-bottom-color: var(--admin);
+        }
+        
+        .main-content {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+        
+        /* Sidebar - Mobile first approach */
+        .sidebar {
+            width: 100%;
+            height: auto;
+            max-height: 180px;
+            background: white;
+            padding: 15px 0;
+            box-shadow: 3px 0 10px rgba(0, 0, 0, 0.1);
+            overflow-y: auto;
+            display: none;
+        }
+        
+        .sidebar.active {
+            display: block;
+        }
+        
+        .sidebar-title {
+            padding: 0 15px 12px;
+            color: var(--primary);
+            font-size: 1.1rem;
+            font-weight: 600;
+            border-bottom: 1px solid #eee;
+            margin-bottom: 12px;
+        }
+        
+        .lab-item {
+            padding: 10px 15px;
+            cursor: pointer;
+            transition: background 0.2s;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.95rem;
+        }
+        
+        .lab-item:hover {
+            background: #f1f8e9;
+        }
+        
+        .lab-item.active {
+            background: var(--primary);
+            color: white;
+        }
+        
+        /* Content Areas */
+        .content-area {
+            flex: 1;
+            padding: 20px 15px;
+            overflow-y: auto;
+            display: none;
+        }
+        
+        .content-area.active {
+            display: block;
+        }
+        
+        /* Search Section */
+        .search-container {
+            margin-bottom: 20px;
+        }
+        
+        .search-box {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .search-box input {
+            flex: 1;
+            padding: 12px 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+        
+        .search-box input:focus {
+            border-color: var(--secondary);
+            outline: none;
+        }
+        
+        .search-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 0 20px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s;
+            font-size: 0.95rem;
+        }
+        
+        .search-btn:hover {
+            background: var(--secondary);
+        }
+        
+        .medicines-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 15px;
+        }
+        
+        .medicine-card {
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+            border-left: 3px solid var(--secondary);
+            position: relative;
+        }
+        
+        .medicine-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.15);
+        }
+        
+        .delete-btn {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            background: var(--danger);
+            color: white;
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            opacity: 0;
+            transition: opacity 0.3s;
+            font-size: 0.8rem;
+            z-index: 2;
+        }
+        
+        .medicine-card:hover .delete-btn {
+            opacity: 1;
+        }
+        
+        .medicine-image {
+            height: 120px;
+            background: #f8f9fa;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            color: var(--primary);
+            overflow: hidden;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .medicine-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            padding: 5px;
+        }
+        
+        .medicine-info {
+            padding: 15px;
+        }
+        
+        .medicine-name {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 6px;
+            color: var(--dark);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        
+        .medicine-lab {
+            color: var(--secondary);
+            font-weight: 600;
+            margin-bottom: 10px;
+            font-size: 0.9rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        
+        .medicine-details {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px dashed #eee;
+        }
+        
+        .quantity-info, .expiry-info {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .quantity-label, .expiry-label {
+            font-size: 0.8rem;
+            color: #666;
+        }
+        
+        .quantity-value, .expiry-value {
+            font-weight: 700;
+            color: var(--primary);
+            font-size: 0.9rem;
+        }
+        
+        .near-expiry {
+            color: var(--warning);
+        }
+        
+        .expired {
+            color: var(--danger);
+        }
+        
+        .action-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 7px 12px;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 12px;
+            width: 100%;
+            transition: background 0.3s;
+            font-size: 0.95rem;
+        }
+        
+        .action-btn:hover {
+            background: var(--secondary);
+        }
+        
+        /* Add Medicine Form */
+        .add-medicine-form {
+            max-width: 100%;
+            margin: 0 auto;
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .form-title {
+            text-align: center;
+            margin-bottom: 20px;
+            color: var(--primary);
+            font-size: 1.3rem;
+        }
+        
+        .form-group {
+            margin-bottom: 18px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--dark);
+            font-size: 0.95rem;
+        }
+        
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+        
+        .form-group input:focus,
+        .form-group select:focus {
+            border-color: var(--secondary);
+            outline: none;
+        }
+        
+        .submit-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            transition: background 0.3s;
+        }
+        
+        .submit-btn:hover {
+            background: var(--secondary);
+        }
+        
+        /* Admin Notice */
+        .admin-notice {
+            background: rgba(123, 31, 162, 0.1);
+            border-left: 4px solid var(--admin);
+            padding: 12px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            color: var(--admin);
+            font-size: 0.95rem;
+        }
+        
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .modal-content {
+            background: white;
+            border-radius: 15px;
+            width: 100%;
+            max-width: 450px;
+            padding: 25px;
+            position: relative;
+        }
+        
+        .close-modal {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            font-size: 1.3rem;
+            cursor: pointer;
+            color: #999;
+        }
+        
+        .modal h3 {
+            margin-bottom: 18px;
+            color: var(--primary);
+            font-size: 1.3rem;
+        }
+        
+        .modal-form .input-group {
+            margin-bottom: 18px;
+        }
+        
+        .modal-form label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+        
+        .modal-form input {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+        
+        .modal-btns {
+            display: flex;
+            gap: 12px;
+            margin-top: 18px;
+        }
+        
+        .modal-btn {
+            flex: 1;
+            padding: 10px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            font-size: 0.95rem;
+        }
+        
+        .confirm-btn {
+            background: var(--success);
+            color: white;
+        }
+        
+        .cancel-btn {
+            background: #f1f1f1;
+            color: var(--dark);
+        }
+        
+        .delete-confirm-btn {
+            background: var(--danger);
+            color: white;
+        }
+        
+        /* Notifications */
+        .notification {
+            position: fixed;
+            top: 15px;
+            right: 15px;
+            padding: 12px 20px;
+            border-radius: 8px;
+            color: white;
+            font-weight: 600;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            z-index: 2000;
+            display: none;
+            font-size: 0.95rem;
+        }
+        
+        .notification.warning {
+            background: var(--warning);
+        }
+        
+        .notification.success {
+            background: var(--success);
+        }
+        
+        .notification.error {
+            background: var(--danger);
+        }
+        
+        /* Toggle button for mobile sidebar */
+        .toggle-sidebar {
+            display: none;
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            margin-right: 10px;
+        }
+        
+        /* Desktop styles */
+        @media (min-width: 769px) {
+            .toggle-sidebar {
+                display: none;
+            }
+            
+            .sidebar {
+                display: block !important;
+                width: 250px;
+                max-height: none;
+                padding: 20px 0;
+            }
+            
+            .user-role {
+                display: block;
+            }
+            
+            .medicines-grid {
+                grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+                gap: 25px;
+            }
+            
+            .medicine-image {
+                height: 180px;
+                font-size: 3rem;
+            }
+            
+            .medicine-name {
+                font-size: 1.3rem;
+            }
+            
+            .header {
+                padding: 15px 30px;
+            }
+            
+            .nav-tabs {
+                padding: 0 30px;
+            }
+            
+            .nav-tab {
+                padding: 15px 25px;
+                min-width: 120px;
+                font-size: 1rem;
+            }
+            
+            .content-area {
+                padding: 25px;
+            }
+        }
+        
+        /* Prevent zoom on iOS */
+        @supports (-webkit-touch-callout: none) {
+            input[type="text"],
+            input[type="password"],
+            input[type="email"],
+            input[type="number"],
+            input[type="search"],
+            input[type="tel"],
+            input[type="url"],
+            textarea,
+            select {
+                font-size: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Login Screen -->
+    <div class="login-container" id="loginScreen">
+        <div class="login-card">
+            <h2><i class="fas fa-clinic-medical"></i> Inventario Medicamentos</h2>
+            <form class="login-form" id="loginForm">
+                <div class="input-group">
+                    <label for="username">Usuario</label>
+                    <input type="text" id="username" placeholder="Ingrese su nombre de usuario" required autocomplete="off">
+                </div>
+                <div class="input-group">
+                    <label for="password">Contraseña</label>
+                    <input type="password" id="password" placeholder="Ingrese su contraseña" required autocomplete="off">
+                </div>
+                <button type="submit" class="login-btn">Iniciar Sesión</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Main App -->
+    <div class="app-container" id="appContainer">
+        <header>
+            <button class="toggle-sidebar" id="toggleSidebar">
+                <i class="fas fa-bars"></i>
+            </button>
+            <h1><i class="fas fa-pills"></i> Inventario</h1>
+            <div class="user-info">
+                <div class="user-avatar" id="userAvatar">L</div>
+                <div>
+                    <span id="userName">Luis</span>
+                    <div class="user-role" id="userRole">Administrador</div>
+                </div>
+                <button class="logout-btn" id="logoutBtn">Cerrar</button>
+            </div>
+        </header>
+        
+        <div class="nav-tabs" id="navTabs">
+            <div class="nav-tab active" data-tab="inventory">Inventario</div>
+        </div>
+        
+        <div class="main-content">
+            <!-- Inventory Tab -->
+            <div class="content-area active" id="inventoryTab">
+                <div class="sidebar" id="sidebar">
+                    <div class="sidebar-title">Categorías</div>
+                    <div class="lab-list" id="labList">
+                    </div>
+                </div>
+                
+                <div class="content-area-inner">
+                    <div class="search-container">
+                        <div class="search-box">
+                            <input type="text" id="searchInput" placeholder="Buscar medicamento...">
+                            <button class="search-btn" id="searchBtn"><i class="fas fa-search"></i></button>
+                        </div>
+                    </div>
+                    
+                    <div class="medicines-grid" id="medicinesGrid">
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Add Medicine Tab -->
+            <div class="content-area" id="addTab">
+                <div class="admin-notice">
+                    <i class="fas fa-shield-alt"></i> <strong>Área de Administrador:</strong> Solo los administradores pueden agregar medicamentos.
+                </div>
+                <div class="add-medicine-form">
+                    <h2 class="form-title">Agregar Nuevo Medicamento</h2>
+                    <form id="addMedicineForm">
+                        <div class="form-group">
+                            <label for="newMedName">Nombre del Medicamento</label>
+                            <input type="text" id="newMedName" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="newMedLab">Laboratorio</label>
+                            <input type="text" id="newMedLab" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="newMedQuantity">Cantidad</label>
+                            <input type="text" id="newMedQuantity" placeholder="Ej: 24 x 10" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="newMedUnit">Tipo</label>
+                            <select id="newMedUnit" required>
+                                <option value="medicamento">Medicamento</option>
+                                <option value="insumo">Insumo</option>
+                                <option value="pañal">Pañal</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="newMedExpiry">Fecha de Vencimiento</label>
+                            <input type="text" id="newMedExpiry" placeholder="Ej: Mayo/2027">
+                        </div>
+                        <button type="submit" class="submit-btn">Agregar Medicamento</button>
+                    </form>
+                </div>
+            </div>
+            
+            <!-- Delete Medicine Tab (Admin only) -->
+            <div class="content-area" id="deleteTab">
+                <div class="admin-notice">
+                    <i class="fas fa-shield-alt"></i> <strong>Área de Administrador:</strong> Solo los administradores pueden eliminar medicamentos.
+                </div>
+                <div class="search-container">
+                    <div class="search-box">
+                        <input type="text" id="deleteSearchInput" placeholder="Buscar medicamento para eliminar...">
+                        <button class="search-btn" id="deleteSearchBtn"><i class="fas fa-search"></i></button>
+                    </div>
+                </div>
+                
+                <div class="medicines-grid" id="deleteMedicinesGrid">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Withdraw Modal -->
+    <div class="modal" id="withdrawModal">
+        <div class="modal-content">
+            <span class="close-modal" id="closeModal">&times;</span>
+            <h3>Retirar Medicamento</h3>
+            <form class="modal-form" id="withdrawForm">
+                <div class="input-group">
+                    <label for="medicineName">Medicamento</label>
+                    <input type="text" id="medicineName" readonly>
+                </div>
+                <div class="input-group">
+                    <label for="currentQuantity">Cantidad Disponible</label>
+                    <input type="text" id="currentQuantity" readonly>
+                </div>
+                <div class="input-group">
+                    <label for="withdrawQuantity">Cantidad a Retirar</label>
+                    <input type="text" id="withdrawQuantity" placeholder="Ej: 2 x 10" required>
+                </div>
+                <div class="input-group">
+                    <label for="expiryDate">Fecha de Vencimiento</label>
+                    <input type="text" id="expiryDate" readonly>
+                </div>
+                <div class="modal-btns">
+                    <button type="button" class="modal-btn cancel-btn" id="cancelWithdraw">Cancelar</button>
+                    <button type="submit" class="modal-btn confirm-btn">Confirmar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div class="modal" id="deleteModal">
+        <div class="modal-content">
+            <span class="close-modal" id="closeDeleteModal">&times;</span>
+            <h3>Eliminar Medicamento</h3>
+            <p>¿Está seguro que desea eliminar el medicamento <strong id="deleteMedName"></strong>? Esta acción no se puede deshacer.</p>
+            <div class="modal-btns">
+                <button type="button" class="modal-btn cancel-btn" id="cancelDelete">Cancelar</button>
+                <button type="button" class="modal-btn delete-confirm-btn" id="confirmDelete">Eliminar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notifications -->
+    <div class="notification warning" id="warningNotification">Algunos medicamentos están próximos a vencerse!</div>
+    <div class="notification success" id="successNotification">Operación realizada correctamente</div>
+    <div class="notification error" id="errorNotification">Acceso denegado: Función solo para administradores</div>
+
+    <script>
+        const users = {
+            "Luis": { password: "luis123", role: "admin" },
+            "Alan": { password: "alan123", role: "admin" },
+            "Karol": { password: "karol123", role: "admin" },
+            "Héctor": { password: "hector123", role: "admin" },
+            "Stiven": { password: "stiven", role: "user" },
+        };
+        
+        let currentUser = null;
+        let currentUserRole = null;
+        let currentMedicines = [];
+        let nextId = 1;
+        
+        // Medicines data - URLs y nombres CORREGIDOS ✅
+        const medicinesData = [
+            { id: 1, name: "Atorvastatina 40 mg", lab: "Ecar", quantity: "64 x 10", unit: "medicamento", expiry: "No tiene", image: "https://olimpica.vtexassets.com/arquivos/ids/1471448-1200-auto?v=638580636890700000&width=1200&height=auto&aspect=true" },
+            { id: 2, name: "Atorvastatina 20 mg", lab: "Ecar", quantity: "9 x 10", unit: "medicamento", expiry: "", image: "https://pasteurio.vtexassets.com/arquivos/ids/171443-800-800?v=638966290916200000&width=800&height=800&aspect=true" },
+            { id: 3, name: "Metformina 850 mg", lab: "Genfar", quantity: "14 x 15", unit: "medicamento", expiry: "", image: "https://saleor-s3.cuida.pe/products/301207-1_788_9d3964d9.png" },
+            { id: 4, name: "Gemfibrozilo 600 mg", lab: "Genfar", quantity: "11 x 15", unit: "medicamento", expiry: "", image: "https://lh3.googleusercontent.com/nEok6ClTtsyXmaOjlu3lnGdAtyqB4692kCiwxYMWSw37OVwaf2ay0iznPNGcr9xZCEH4w1gb_BKbZhGe68dWUtiFCsG3tHWfQKOSc0IwWBhIgpY=s360" },
+            { id: 5, name: "Farmalax polvo 17 gr", lab: "Ecar", quantity: "45 sueltos y 3 cajas de 50 sobres", unit: "medicamento", expiry: "Mayo/2027", image: "https://www.farmalisto.com.co/108653-large_default/farmalax-3350-polvo-para-reconstituir-caja-con-15-sobres.jpg" },
+            { id: 6, name: "Colestiramina 4 gr", lab: "Genfar", quantity: "20 sobres", unit: "medicamento", expiry: "Abril/2027", image: "https://colsubsidio.vtexassets.com/arquivos/ids/204871-800-450?v=638799101355170000&width=800&height=450&aspect=true" },
+            { id: 7, name: "Ácido Acetilsalicílico 100 mg", lab: "Genfar", quantity: "7 x 30", unit: "medicamento", expiry: "04/2026", image: "https://copservir.vtexassets.com/arquivos/ids/1930359-800-auto?v=639145099801230000&width=800&height=auto&aspect=true" },
+            { id: 8, name: "Losartan Potásico 50 mg", lab: "Genfar", quantity: "7 x 30", unit: "medicamento", expiry: "07/2026", image: "https://copservir.vtexassets.com/arquivos/ids/1879039/LOSARTAN-POTASICO-50-MG-GENFAR_F.png?v=639107711292800000" },
+            { id: 9, name: "Tamsulosina Clorhidrato 0.4 mg", lab: "Sadoz", quantity: "3 x 10", unit: "medicamento", expiry: "08/2026", image: "https://copservir.vtexassets.com/arquivos/ids/1882145/TAMSULOSINA-0-4-MG--SANDOZ-_F.png?v=639108215462170000" },
+            { id: 10, name: "Venosmil (Hidrosmine) 200 mg", lab: "Faes Farma S.A.", quantity: "4 x 10", unit: "medicamento", expiry: "2028", image: "https://profar.cl/media/catalog/product/cache/808c1f33a69ed7a124b6656b3f1fd1ad/1/0/106808.png_2fiuubesswgrdvxh.jpg" },
+            { id: 11, name: "Esomeprazol 20 mg", lab: "Procaps S.A", quantity: "4 x 25", unit: "medicamento", expiry: "07/2026", image: "https://drogueriaspasteur.com/cdn/shop/products/100014221_1200x1200.jpg?v=1611765537" },
+            { id: 12, name: "Amlodipino 12.5 mg", lab: "Exforge", quantity: "9 x 7", unit: "medicamento", expiry: "11/2026", image: "https://colsubsidio.vtexassets.com/arquivos/ids/157679/7702635716945.jpg?v=637108450443200000" },
+            { id: 13, name: "Amlodipino 5 mg", lab: "Megalabs", quantity: "4 x 10", unit: "medicamento", expiry: "", image: "https://megalabscentroamerica.com/wp-content/uploads2/2021/05/EUKENE-A-20-5MG-30COMP-V.png" },
+            { id: 14, name: "Carbamazepina 200 mg", lab: "Laproff", quantity: "7 x 10", unit: "medicamento", expiry: "10/2026", image: "https://www.laproff.com/img/product/Carbamazepina%20200%20mg%20x%2030%20Tabletas.png" },
+            { id: 15, name: "Prazosina 1 mg", lab: "Praten", quantity: "17 x 10", unit: "medicamento", expiry: "06/2026", image: "https://http2.mlstatic.com/D_NQ_NP_659198-MCO92014829727_092025-O.webp" },
+            { id: 16, name: "Bisacodilo 5 mg", lab: "Ecar", quantity: "25 x 10", unit: "medicamento", expiry: "2026", image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRn-IinPZhVpMf1kQUqKfbdm8SJs4lmXcIQUA&s" },
+            { id: 17, name: "Levomepromazina 100 mg", lab: "Blisteco S.A.S.", quantity: "3 x 10", unit: "medicamento", expiry: "11/2028", image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRn-IinPZhVpMf1kQUqKfbdm8SJs4lmXcIQUA&s" },
+            { id: 18, name: "Sitagliptina 50 mg", lab: "", quantity: "", unit: "medicamento", expiry: "", image: "https://megalabscentroamerica.com/wp-content/uploads2/2021/05/GLUTAPTIN-MET-50-500-MG-30-TAB.png" },
+            { id: 19, name: "Metocarbamol 750 mg", lab: "Mioflex", quantity: "1 x 10", unit: "medicamento", expiry: "09/2026", image: "https://www.farmalisto.com.co/152844-large_default/mioflex-metocarbamol-750-mg-en-caja-por-100-tabletas-col.jpg" },
+            { id: 20, name: "Nifedipino 30 mg", lab: "Novamed", quantity: "9 x 15", unit: "medicamento", expiry: "1 08/2026, 2 10/2026, 1 12/2026, 2 09/2027, 2 12/2027, 1 01/2028", image: "https://http2.mlstatic.com/D_NQ_NP_750913-MCO101274352516_122025-O.webp" },
+            { id: 21, name: "Valsartán 160 mg", lab: "La Santé", quantity: "2 x 7", unit: "medicamento", expiry: "09/2026", image: "https://copservir.vtexassets.com/arquivos/ids/1903085/VALSARTAN-160-MG--LA-SANTE-_F.png?v=639119235934330000" },
+            { id: 22, name: "Ácido Valproico 250 mg", lab: "Ferbin", quantity: "4 x 10", unit: "medicamento", expiry: "2 11/2027, 1 03/2028, 1 04/2028", image: "https://colsubsidio.vtexassets.com/arquivos/ids/158576/7703546153508.jpg?v=637108468813530000" },
+            { id: 23, name: "Tiamina 300 mg", lab: "Ecar", quantity: "4 x 10", unit: "medicamento", expiry: "1 02/27 y 1 04/27", image: "https://copservir.vtexassets.com/arquivos/ids/1877569/TIAMINA-300-MG_F.png?v=639107447924100000" },
+            { id: 24, name: "Apixaban 2.5 mg", lab: "Eliquis", quantity: "1 x 10", unit: "medicamento", expiry: "10/26", image: "https://colsubsidio.vtexassets.com/arquivos/ids/198270/7709990706208.jpg?v=638579549863430000" },
+            { id: 25, name: "Bupropion 150 mg", lab: "Odranal", quantity: "2 x 10", unit: "medicamento", expiry: "01/27", image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSbEP_OLqshrJI8hxDy8YSbf7zNs4qQscYVkw&s" },
+            { id: 26, name: "Piridoxina clorhidrato 50 mg", lab: "Ecar", quantity: "2 x 10", unit: "medicamento", expiry: "09/26", image: "https://copservir.vtexassets.com/arquivos/ids/1878307/PIRIDOXINA-CLORHIDRATO-50-MG_F.png?v=639107580863900000" },
+            { id: 27, name: "Eszopiclona 3 mg", lab: "Bonsono", quantity: "1 x 10", unit: "medicamento", expiry: "06/26", image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSC35ElAwCuX5cnpWrXied1-hmiwo4eIprdOA&s" },
+            { id: 28, name: "Acetilcisteina 600 mg", lab: "Ecar", quantity: "13 sobres", unit: "medicamento", expiry: "06/27", image: "https://coopidrogas.vtexassets.com/arquivos/ids/36995059/acetilcisteina-600-mg-30-sbs-ec.jpg?v=638955498753130000" },
+            { id: 29, name: "N-Acetilcisteína 600 mg", lab: "Mulgestic", quantity: "1 sobre", unit: "medicamento", expiry: "05/27", image: "https://drogueriaxuasha.com/rails/active_storage/blobs/proxy/eyJfcmFpbHMiOnsiZGF0YSI6MjM2MDk3OCwicHVyIjoiYmxvYl9pZCJ9fQ==--466d04fe88359cc1ddedc8d4221f9bbbdcb63381/-100028343_1.jpg?locale=es" },
+            { id: 30, name: "Acetaminofén 500 mg", lab: "Genfar", quantity: "3 x 10", unit: "medicamento", expiry: "05/28", image: "https://www.drogueriasanjorge.com/wp-content/uploads/2024/04/ACETAMINOFEN-500MG-TAB-CAJ-X-100-GENFAR.jpg" },
+            { id: 31, name: "Acetaminofén (paracetamol)/fosfato de codeína 325 mg/8mg", lab: "Winadeine", quantity: "1 x 10", unit: "medicamento", expiry: "11/26", image: "https://www.drogueriascafam.com.co/27815-large_default/comprar-en-cafam-winadeine-325-8-mg-caja-con-10-tabletas-precio.jpg" },
+            { id: 32, name: "Domperidona 10 mg", lab: "Domperix", quantity: "1 x 15", unit: "medicamento", expiry: "09/2026", image: "https://farmaeconomia.com.co/cdn/shop/products/DOMPERIX.png?v=1657578364" },
+            { id: 33, name: "Carvedilol comprimidos 12,5 mg", lab: "Genfar", quantity: "1 x 30", unit: "medicamento", expiry: "08/2026", image: "https://colsubsidio.vtexassets.com/arquivos/ids/204430/CARVEDILOL%2012.5MG%20TAB%20CJX30_EAN%207705959881221.jpg.jpg?v=638791298647970000" },
+            { id: 34, name: "Amlodipino 5 mg", lab: "Genfar", quantity: "2 x 30", unit: "medicamento", expiry: "10/2027", image: "https://locatelcolombia.vtexassets.com/arquivos/ids/320617/3664798053906_1_AMLODIPINO-GENFAR-5MG-X-30-TABLETAS.jpg?v=637946350309930000" },
+            { id: 35, name: "Levomepromazina 25 mg", lab: "Huma", quantity: "1 x 10", unit: "medicamento", expiry: "11/2028", image: "https://coopidrogas.vtexassets.com/arquivos/ids/37016438/levomepromazina-25-mg-20-tabletas-hp.jpg?v=639118794738530000" },
+            { id: 36, name: "Ibuprofeno 400 mg", lab: "Genfar", quantity: "2 x 10", unit: "medicamento", expiry: "05/2027", image: "https://lh3.googleusercontent.com/ZY6-oIQPyd4nw5IVmjTtcwbpRwAyVo8zz7Szfgp25NelbsKj9gtXUasD1FEPfdNikK0weKDoWVhVeU4cMMv6UBmiyS5lrZhr-nH_RaaYFPyZaYk=s360" },
+            { id: 37, name: "Diclofenaco sódico 50 mg", lab: "Ecar", quantity: "2 x 10", unit: "medicamento", expiry: "09/2026", image: "https://http2.mlstatic.com/D_Q_NP_955984-MLA95951004714_102025-O.webp" },
+            { id: 38, name: "Pañales Talla M", lab: "Pampers", quantity: "5 cajas", unit: "pañal", expiry: "No aplica", image: "data:image/jpeg;base64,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" },
+            { id: 39, name: "Pañales Talla G", lab: "Huggies", quantity: "3 cajas", unit: "pañal", expiry: "No aplica", image: "https://product-images.farmatodo.com/-P3gkmtFi1szhVnTjyF4Oie5x_bHCaLwItwA56PK2GoJH2vnchuNkhD1wbIOTaYe9XwhqoBPmSJoGvTGStIO-it8rnThuBiO2VzwUKKAdYMGEaqu=s360" },
+            { id: 40, name: "Toallas Húmedas", lab: "Johnson's", quantity: "10 paquetes", unit: "insumo", expiry: "05/2027", image: "https://http2.mlstatic.com/D_NQ_NP_692049-MLA85125856782_052025-O.webp" },
+            { id: 41, name: "Alcohol Isopropílico", lab: "Genfar", quantity: "15 botellas", unit: "insumo", expiry: "12/2026", image: "data:image/jpeg;base64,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" },
+            { id: 42, name: "Guantes Médicos", lab: "Medline", quantity: "8 cajas", unit: "insumo", expiry: "No aplica", image: "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wCEAAkGBxITEhUTEhMVFRUXFRcWGBUVFRUWGBUWFxcXFhUXFhcYHSggGBolHhUVITEiJSkrLi4uFyAzODMtOCgtLisBCgoKDg0OGhAQFy0lHSYtLi0tLSstLSstLSstLS0tKy0tLS0tNS0tLS0tLSstKy0rLS0tLS0tLS0rLS0tLSstK//AABEIAK4BIQMBIgACEQEDEQH/xAAbAAACAwEBAQAAAAAAAAAAAAAAAwIEBQYBB//EAEQQAAIBAgMEBwQHBgQGAwAAAAECAAMRBBIhBTFBURMiYXGBkaEGMrHBIzNSYnKC0QcUQqKy8BWSwtJDY3PD4fEWNFP/xAAZAQEAAwEBAAAAAAAAAAAAAAAAAQIDBAX/xAAoEQEBAAIBBAEDAwUAAAAAAAAAAQIRAwQSITFBEzJRYXGRIkKBwfD/2gAMAwEAAhEDEQA/APuMIQgEIQgEIQgELwlSrqx5DT9f77IFuEzDVUNkDgNa+UNrbnljBXccb94/S0jadVfhKIxx4r5H5GMXHpxuO8H5STVWoRdOurbmB7iDJwh7CEIBCEIBCEIBCEIBCEIBCEIBCEIBCEIBCEIBCEIBCEIBCEIBCEIBCEIBCEIEKr2BP934TNx9BmpMiMVYjRgbG+/fbS/Ptl7EG5A8T8v77JAiEy6rlKVKt1RTa+t71KQXIRvu4tc7wdDyvMT/AOc1A1ZiqNTyu1BQGUstNzTd3e5sn0dQ3t9kbyJ3G0sQES5cJcgBiLgc9O4Gc7WpJVBDUcNVBUKchyMUD5yOByhgWsOUz06sM8b92KOF9qs9RaJoN0pp03dVqUuoai5slqjKWIWxOUG15dwm38NVc00qdYFwMyOobozlfIzAK9iOBMothEpVGqDp6TVWZ20p1E6RlKA3YZlsMpGUgbhzmS2wCKSomJTPTotToBlNIDpgOkquSSWqFSeQ13axutJjx39HYJURwGUqwIuGBBBHMEb56tVhuYjxPwOkxKOB6MKi0s6hlCv1TlpIoyZGDXU9XlqzHgbyK451WmBmdspZhZutVbcmouFF3YgaqEXTUAtqfTjok2nUHEHvH6Wjk219pP8AKQfjacnT2s+VQSCevmJpuL/StSpLlUXUsVO/7POWE2hfUoQC2S9weuBdhYa6EMtxfVY7i8EdYm1qR3kr3g/EaS3Sro3usp7iDOSYxbSe5neCfFdrCcYmNqL7rsPG/obiWae3qw35W7xY+Y/ST3RW8GXw6qEwaXtKP46ZH4SD8bS5R27Qb+PKfvAj13esncUvHlPhpQi6NdG1VlbuIPwjJKghCEAhCEAhCEAhCEAhCEAhCEAhCEAhCEAhCEAkSZ7eIrtpbnp+vpeBFDe55/Dh/fbBpKRc77wKOOw7PYrUKEX3AEG/MTMqbOqgW+if8vRnX8NuPbGYXarM5zWCZWcG2oUEgceyOwO0OlJGQrbW5N9+7xkWNMcmVXoMuYha1MZtOjYMCLO18vLha+8jgBauMQuqtURmBH1tPKRbTVgOeS2uljOmaJqoDvAPeAfjKtpk57oLXtTsS2ppVNxBO8akA66Txsc1zaqVN/dqoT9o2zKTwG/sB466lfZdJiSUsTe5FwddYmpgG/hqsBf3SMw7gDoBv4cfKrWWKbNvHRI/WQ9RgpJRs4JF73B61u0z3AUBoSKgyElVe1gzAkkWALHrMLm+8zzE4BiWLU6TbyLXVt/Egcrj/wBmKCNmAAq0yb63zJvPPdoB4dshdpNFNI4dHF875+RsAe29pNoRoppAybSDQvCzFmMMW0haIHnx58fOPpbTrp7tV+4nMPJryu0rIC7EBgtuJF7k3/T4RtNxx1vKN6n7U1l94I3eMp8xp6S9Q9sE/jpsPwlWHracRhrPVanU1VVB7DcgAkeJ0isbSVHAp3GYlQAT73DS/G+7sk99ZXh4rdafTaHtFhm/4gX8YK+p0mjSrqwurBhzBB+E+PVOlBytpxGu/utb48ZEVaim4uO3W/8ALu/zS3ezvST4r7PCfJcL7TYpN1Rj2Fs/G245refOauE9vao0dUfwIPiVJA8pbujK9LnPT6LCcng/bqi1s9N17VswHwPpOrBky7Y58eWH3R7CEJKghCEAhCEAhCEAkSZ6ZBjA8Zonee7TxO/5T13sLznNme0zPUWlUwtamzGwJBt3sCBYecLY4ZZTcdLM/bdYLSN8/W6t0QuVuDckA7rC1+2MTalEsVFVMwNiCbG+otrv3GWWEhEn5cuGos4IqplVAMjHISV3AhtLFppbKoFUu3vMSx1B37rEefjLuIw6Po6q34gD8Z4EAAAFgBYAbgBuAkbaSRBosxjRRkLwtopo1otpDSFNINGNFNKrwsxbRhi2heFtINJNIEQvEDFmTaLaQvFdSXYqthYXJPp8DKezRd6oO9XUeYb9I/DKc1S2+6eRDfpJYKnbE1AdMyUnv+FqiH4rKsuTL3ipinbE2+1Rb+SpT/3x21qFsjDT6Rf5gyfFxL2MwwFVDf7aA/iXN/2xPPaOkBTBH/LPk6n5QymXmKu1aH0eYaaBx4e96X8pVRriblejmpKCN4ZPA3HznPYNrqO6S6ulu5YnUQHeAe/WV3wynT56adm6WGkTDq0s7Bwmasi7wvWO7cuvDtt5z6ojaCcF7KUPfqHsQf1N/pnZLVmuHp5PW575NfhfvC8rJUjFeXcZ0JFTJQCEIQCBhPGgQYxTNPWaKJgUtrrXamRhsoqXBu24AG54HXh5yvsjEY2z/vNJLi2TIwu5J1vqQBu104zN2rh6OJq9XG9FVS6BA1rG+vIk35HgJsJhsTSp01SotUqDnare7cRbu3an4SG9nbhrxv8Ab/as+0sOT9LSZGuPepkG5taxXUm9oPh8PUYOlYqxFwVqZb8L2Pap8pZqY2qAOkoX3ZspzDUkaaHTQHxlVamFr6GnZgdxUqQVynXL2sN+8m3ORVZDmw9dUOSorNwzg2tYDXeeF9+pPhI4WtXuBVpqNT1lbSwGhte+puLTz91RlAo1yuUWGRlbSwtcevieciaWKRdKi1CL+8tr6C261tbyF4utFtKSY6qGAqUCASesGDAb99r8B62gdq0sxUtlI3gg6W36jSRteYrDRbT1KqtqrAjsIMi0hZFoloxjFmQvEDFPGNFtC8LMg0mZBoXhRkGjDFEyF5FbBD6Zh9pb+IYfImWcTgyuIpsAd1SmewECoCeQvTA/NK2H/wDsKeSuT3ZSB6kTbqU2sHOoPbIc3N4z/wAKW06DMVK26rXN+ViD8YbdpdJSVQbEoRfk2uU917S8NfGN6DTUQx2qVT9En4z5aTkMNmzGmouwZh3WNrnkJ2O06oICjS2g75R2Xs5aZd7XLszEnmSSAOwX84bcPL9OVlVsDkUs9XcOAsL8BrqeAlRGuJb25WD1FQbl6x/Ed3pfzkMHh87qn2iB3DifK8O3huXZ3ZV1ux6GSgg4kZj+bUelpqh5mVsWFQufd4epAHgQPCW+km8eLyW5ZXK/K6rx9N5Qp1JYptJUaVIxkRhTvj4BCEIBIVJOLrboFd2i2PDjPWMXnsQe3/x84FSr7M4RmDmiMwOa4LC5ve5ANjrLFbZ5NQOtWovWuVv1W3aW4e6PXnLdbEKilnICgXJ5CIwu0adT3SbcG4N3H9bSF951QSnjU/jp1d28ZCd9728OfHwlQxdRiRWw5W1rNdWBvbyA1J7uJImsRIMpkJmTmkxGCfrD6M2YXIZMtwSw5Debjvj0wBvmo1zbN7twykDeum75XM1a1BW0ZQe8X5/qfOU62y6WUqoKAm/UNiDmDEjkSQPISGssIxDYhQMqrUIHW1y33btwHHhyia20ct+kpMLG17A8bA6200B8RD/DaqD6Ou3YKgzjeTvJ7bXtw47pKi+JDAOKbLc3ZbiwsbGxO/cN0itJIq0ThSQ62BDccy2ZdTodBqfGX8wOoNxzG6eYjB02vmRTfS5UX898EphQFUWA3ASq6LRbRhi2hMhbRbRjRbSF4WYtjGNIGF4UYtoxol2A3w0hWE+ub/pn+pJ0+I+rS2605PD1R0+h3ow+B/0zpqOIzItMDXnykOPqZ/UZhgJ5WxAHd6nu/WLxICCwNzxPC/LtiaOHLm7buMbYQroWqNoLD4Q2i2SmTwVSe+wvLuKxQ9xdAPWc37Q4wkCku9tW7Fvu8beUhpx43PKSMfDKbZjqTqTzJmzsKn1nc7lSwI3hnOW47gWPhMxVsLToNk0bUVFtaj3v2C6D/XLYzdej1OXbx3+FfbjHLQojfUqqT2AHOfRQPzTdBmGp6XHMRuo07Dsaof8Aao85uKJtHi5/ENRpbotKiCWKclRrYPjLMq4Hj4S1AIQhAIutujJ4wgZ9SIeXK9KVKiwHo9x4TOxOw6TndlB5BfQ2uB2DwtLNFt4/vWNvGkzKz05ba+AxFOtVqUMT0YdKa5ajVMiaFKjhmugcBVYcdGB964KG1doJ0QbLUW1UPUCCpqlT6JiaTAKGQ9mqmdBjsMXsVYAgEb2F77tVYHnz3yicE6m5QE394EM1rG+8Kdb8z8ZXTWcm55kLb2uRatVKqBUp1aVPpBUDEisqmm+QgEJdgpIJt3btHCbWw9VbqxHWqKQVYFTSfJUzC3VAbS50mbULKSWF8m7OTYGzdZOlUiwtf3uU8ogLmZEUFmdiUBF2YrnJK511IU7t4O4wXWvDeFEH3SD/AHf5jziXwzcpk0bWyq7ami5YkVGJpmmLgqQbkU1BuOZ7J7SxFUXC11ZmZXK3ysl6gLqBUucmQkbtOj3XMaJlYuspiTGLtCoDaqqKLVDdrqDkYADObLqrA3trY7rG16kiVEV8pGYBgDoQCLi44GR2tJy69xkmLaalTArwJlWpgjwIMrZWuPJjflQaKquBvlmpQYbwZmMM9YKw0ALEcyCAAezW/hK1tua28/er6ojuPuozeoE8HTH3aLd11B8QTcTRqVjuvJosjbL69+IyWw2I4oq9hcX9NPWOwey2GZ64BO5UuGUDTrHgT2cPhrtSz6cJL91UKRIVvPlZpz52avTK6jKbFbAAA3sb24EWPnNKliVXQb+Mz85apprl1NiBv0HzlqgmYn3lHK6/KGdyt9rJxNzuv/fCIq4tgLcJZWgo0Gp52Mr18OZFQo4nGBFLndy4k8AO0zDp3JLt7zG5+Q8N0v7cW1NexwT2aEDu1PrKqyXodJhO3ueZbkAbzp5zqMOQC1vdpLkBItqoCE9xYOZhbLUdKHO6mGqH8guv82WXts1DTwbWN2cimt95LHJfv3nwmmDLrct5TF57MJdHrca1Rn/KOqg8gJuIJWweHCIiDcqhfIS4omrzcru7TSOSLUR1MQq0sDx8JalbBcfCWYBCEIBCEIEWWVqtCW54RA5/auMp4cK9Vsqs2S9iRmsWANhpoG8oYXaFKp9XUR/wsCfIay9t/YyYqiaTkgXDArvBG7f3mca/7O3Qk0qqv2OLHzHj5yGuGPHZ5uq6TalLPRdeOW47xqPhMmhWq2WnTbQnMHUhwvVOZCRcaN8RMh9mbRoe6KtuasHXwQ3HpxihtysDarSRjYe+hR7/AIhax0Gto2t9Df22V2mycSalJWb3rENw1BIMbUwlNjcot+YFj5jWcxs/2qpL1TTqC51IfpANObkEDumxhtv4Z91VR+O6f1AAwplxZ4/C3X2eGuczA678rAX13MCfWI/w9190gjgpLDTlY5l7Nwl1KoIuDccxqJMPCu6yRhnVrBWCjS6gi6jQW6N7XtzSW6W1tylST91gWNvutla/cOMuXnpsd4B7xBvfsunXDC4zDW1mUqfIyDtJO0SxhbFFmmNjWZKobgwy7vEfCartOb23jlDZWawGtgCSTy03TPJvhtaGL62qg92kuYeuh5j1nPU8XmO8a66aeh1l9a4Gg+fzlPCjoqTKRowPjb4xeKDZTpwmXRJIi6uKZTYHykClSxHQ9IRfXU3sRoLAAEf3eZDe09bOopU0XQZs6qbtxIK5bDsl0sah1OZQTbQandfumNWC06+o0O6Vu5HT9LGYbvt1mF2rXYAstPwzj/VK+N2nXDGyKV4WLXHobyeFqoVFm8xI4leRB7jM/qWKdkYW1Nvgq6Ph6i/fBVluDofS/dDB4tGAAOvIgg8eB7j5Q2gu/uI9J7hrEA2F7b7D4zTHLbs6WalkbWzqR6O9vfqKl+Sp9IT2gsKa27ZY2uM+Jw1Dggau35bInqzeUtYSgEVLj3ct+wv17fz0x4Srsw9JiMRW4BhRU9lPRrfmvOnGajg58+7O5f8AfhsqI1RIII1RLORJY+mIpRLNAQL2EGksRVARsAhCEAhCEAhCEAhCEAtFVsOjizqrDtAPxjYQMTFeymEfXogp5oSvoNJjYv2BQg9HVI7HUMPS07SEL48mU9V8xr+xeLo60Tc86VVkJ8OHdKp2ltKhpUFS3/Mphx4uvWn1ieESGs6i/wB0lfLsL7fMNKtEHtRiP5WHzm1hPbTCP7zNTP31+a3E6jGbEw1X6yjTbtyi/nMHG/s9wjapnpnsNx5GPKe7hy942fstUNoUqn1dRH/CwPpJVGnK439m1Ua0qqtyDAqfMTOq7H2pQ3dKV+6+dfI/pIWnHx37c/5bu3NtLSFr6zjxVao2dvAcpSxhqZ81UNm+8CPSNo41eIPhrOflmd+HRjxWempSMuLXK8fOZ+GxVP7Q8dPjE47E8pzayiMp+Y2Ke2FzBMwDHdfj2A/rJiozkgaDcTxPPXgOEw9iYPO2dtZ0gUDdOrDdnlXHjku0UQAWmXtzDZluN4mmzRNYXFpZvPLL2XidLXmi7XnPm6Paa1CpcTms8sL4uisUTwMjsiuM602APWUcrgkDhHVRKlKl9LTI/wD0T+oS2F1WnHyXDbvvaPE9FTLWFhmc9uUXA8wspezuFKYemD7xGZvxN1j8Z57ZDOKVEb6lYA/gUh3/AKQPGadNZ2vOvjH9zUEYBIoIwCSonTEu4dZWpLL1BYFhBJTxZ7AIQhAIQhAIQhAIQhAIQhAIQhAIQhAIQhAIQhATXwyOLOit+IA/GYuN9jcHU/4QU806vwnQQhMys9VwON/Zqh+qrMvYwv6zCxvsFjEvlC1B902PkZ9bhI1G2PU8k+f5fFKVDFYc2dGQfeplh5rHJtltxVW7Uex/ytrPshUHfM7G7Bw1X6yih7bWPpIuLWdVv7sXzL/E0/iDIfvKR6xq4hW91ge4zrMX7AYdvq3qU+IAa4B4aGYmN/Z9WA6j0qnLMuRvNTa8r2tceo47+jm9sUdMw3iVsDi5p472fxdIG9GqB91hUX4XExP3TKfeseTApbzFvWZZ8dq+Xbn5xrY6a4nmGb6Wn+NP6hM9GcDUEjmNR5iNwuLUOpJ91lJ7gQTMu2yqXDL8OzrHpMe3KhTC/nqdY/y2mxTEx/ZlCyPXI1rVXqa/ZuQo8gJuKs7nDye9fhJRGKJFRGoIUOorL9JZXoJLaiBIQhCAQhCAQhCAQhCAQhCAQhCAQhCAQhCAQhCAQhCAQhCAQhCAQhCAQhCB4RKuK2fTqaOit3gGW4QOYxnsRhX1ClDzQ2mLjP2dljda7cuuMxt3z6DCRppjy54+qx8Jsjo0VBuVQo8I8YCaMJLNRGCjFwstQgLVJICShAIQhAIQhA//2Q==" }
+        ];
+        
+        // DOM Elements
+        const loginScreen = document.getElementById('loginScreen');
+        const appContainer = document.getElementById('appContainer');
+        const loginForm = document.getElementById('loginForm');
+        const logoutBtn = document.getElementById('logoutBtn');
+        const userAvatar = document.getElementById('userAvatar');
+        const userName = document.getElementById('userName');
+        const userRole = document.getElementById('userRole');
+        const searchInput = document.getElementById('searchInput');
+        const searchBtn = document.getElementById('searchBtn');
+        const medicinesGrid = document.getElementById('medicinesGrid');
+        const labList = document.getElementById('labList');
+        const withdrawModal = document.getElementById('withdrawModal');
+        const closeModal = document.getElementById('closeModal');
+        const withdrawForm = document.getElementById('withdrawForm');
+        const cancelWithdraw = document.getElementById('cancelWithdraw');
+        const warningNotification = document.getElementById('warningNotification');
+        const successNotification = document.getElementById('successNotification');
+        const errorNotification = document.getElementById('errorNotification');
+        const navTabs = document.getElementById('navTabs');
+        const inventoryTab = document.getElementById('inventoryTab');
+        const addTab = document.getElementById('addTab');
+        const deleteTab = document.getElementById('deleteTab');
+        const addMedicineForm = document.getElementById('addMedicineForm');
+        const deleteSearchInput = document.getElementById('deleteSearchInput');
+        const deleteSearchBtn = document.getElementById('deleteSearchBtn');
+        const deleteMedicinesGrid = document.getElementById('deleteMedicinesGrid');
+        const deleteModal = document.getElementById('deleteModal');
+        const closeDeleteModal = document.getElementById('closeDeleteModal');
+        const cancelDelete = document.getElementById('cancelDelete');
+        const confirmDelete = document.getElementById('confirmDelete');
+        const deleteMedName = document.getElementById('deleteMedName');
+        const toggleSidebar = document.getElementById('toggleSidebar');
+        const sidebar = document.getElementById('sidebar');
+        
+        let medToDelete = null;
+        
+        function initApp() {
+            loginForm.addEventListener('submit', handleLogin);
+            logoutBtn.addEventListener('click', handleLogout);
+            searchBtn.addEventListener('click', performSearch);
+            searchInput.addEventListener('keyup', (e) => { if (e.key === 'Enter') performSearch(); });
+            closeModal.addEventListener('click', () => withdrawModal.style.display = 'none');
+            cancelWithdraw.addEventListener('click', () => withdrawModal.style.display = 'none');
+            withdrawForm.addEventListener('submit', handleWithdraw);
+            addMedicineForm.addEventListener('submit', handleAddMedicine);
+            deleteSearchBtn.addEventListener('click', performDeleteSearch);
+            deleteSearchInput.addEventListener('keyup', (e) => { if (e.key === 'Enter') performDeleteSearch(); });
+            closeDeleteModal.addEventListener('click', () => { deleteModal.style.display = 'none'; medToDelete = null; });
+            cancelDelete.addEventListener('click', () => { deleteModal.style.display = 'none'; medToDelete = null; });
+            confirmDelete.addEventListener('click', handleDeleteMedicine);
+            toggleSidebar.addEventListener('click', toggleMobileSidebar);
+            populateLabs();
+            displayMedicines(medicinesData);
+            checkNearExpiry();
+        }
+        
+        function toggleMobileSidebar() { sidebar.classList.toggle('active'); }
+        
+        function handleLogin(e) {
+            e.preventDefault();
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value;
+            if (users[username] && users[username].password === password) {
+                currentUser = username;
+                currentUserRole = users[username].role;
+                loginScreen.style.display = 'none';
+                appContainer.style.display = 'flex';
+                userName.textContent = username;
+                userAvatar.textContent = username.charAt(0);
+                userRole.textContent = currentUserRole === 'admin' ? 'Administrador' : 'Usuario';
+                setupAdminTabs();
+            } else { alert('Usuario o contraseña incorrectos'); }
+        }
+        
+        function setupAdminTabs() {
+            if (currentUserRole === 'admin') {
+                const addTabEl = document.createElement('div');
+                addTabEl.className = 'nav-tab admin';
+                addTabEl.textContent = 'Agregar';
+                addTabEl.dataset.tab = 'add';
+                navTabs.appendChild(addTabEl);
+                const deleteTabEl = document.createElement('div');
+                deleteTabEl.className = 'nav-tab admin';
+                deleteTabEl.textContent = 'Eliminar';
+                deleteTabEl.dataset.tab = 'delete';
+                navTabs.appendChild(deleteTabEl);
+                attachTabEventListeners();
+            }
+        }
+        
+        function attachTabEventListeners() {
+            document.querySelectorAll('.nav-tab').forEach(tab => {
+                const tabName = tab.dataset.tab;
+                const newTab = tab.cloneNode(true);
+                tab.parentNode.replaceChild(newTab, tab);
+                newTab.addEventListener('click', () => {
+                    setActiveTab(tabName);
+                    if (window.innerWidth <= 768) sidebar.classList.remove('active');
+                });
+            });
+        }
+        
+        function setActiveTab(tabName) {
+            document.querySelectorAll('.nav-tab').forEach(tab => tab.classList.remove('active'));
+            const targetTab = document.querySelector(`.nav-tab[data-tab="${tabName}"]`);
+            if (targetTab) targetTab.classList.add('active');
+            document.querySelectorAll('.content-area').forEach(area => area.classList.remove('active'));
+            if (tabName === 'inventory') { inventoryTab.classList.add('active'); displayMedicines(medicinesData); }
+            else if (tabName === 'add') addTab.classList.add('active');
+            else if (tabName === 'delete') { deleteTab.classList.add('active'); displayMedicinesForDeletion(medicinesData); }
+        }
+        
+        function handleLogout() {
+            currentUser = null; currentUserRole = null;
+            appContainer.style.display = 'none'; loginScreen.style.display = 'flex';
+            document.getElementById('username').value = ''; document.getElementById('password').value = '';
+            document.querySelectorAll('.nav-tab.admin').forEach(tab => tab.remove());
+        }
+        
+        function populateLabs() {
+            const categories = ['Medicamentos', 'Insumos', 'Pañales'];
+            labList.innerHTML = '';
+            categories.forEach(category => {
+                const labItem = document.createElement('div');
+                labItem.className = 'lab-item';
+                labItem.textContent = category;
+                labItem.addEventListener('click', () => filterByCategory(category));
+                labList.appendChild(labItem);
+            });
+        }
+        
+        function filterByCategory(category) {
+            let filtered = [];
+            if (category === 'Medicamentos') filtered = medicinesData.filter(m => m.unit === 'medicamento');
+            else if (category === 'Insumos') filtered = medicinesData.filter(m => m.unit === 'insumo');
+            else if (category === 'Pañales') filtered = medicinesData.filter(m => m.unit === 'pañal');
+            else filtered = medicinesData;
+            displayMedicines(filtered);
+            document.querySelectorAll('.lab-item').forEach(item => {
+                item.classList.remove('active');
+                if (item.textContent === category) item.classList.add('active');
+            });
+            if (window.innerWidth <= 768) sidebar.classList.remove('active');
+        }
+        
+        function performSearch() {
+            const searchTerm = searchInput.value.trim().toLowerCase();
+            if (searchTerm === '') { displayMedicines(medicinesData); return; }
+            const filtered = medicinesData.filter(m => m.name.toLowerCase().includes(searchTerm) || m.lab.toLowerCase().includes(searchTerm));
+            displayMedicines(filtered);
+        }
+        
+        function performDeleteSearch() {
+            const searchTerm = deleteSearchInput.value.trim().toLowerCase();
+            if (searchTerm === '') { displayMedicinesForDeletion(medicinesData); return; }
+            const filtered = medicinesData.filter(m => m.name.toLowerCase().includes(searchTerm) || m.lab.toLowerCase().includes(searchTerm));
+            displayMedicinesForDeletion(filtered);
+        }
+        
+        function displayMedicines(medicines) {
+            medicinesGrid.innerHTML = '';
+            currentMedicines = medicines;
+            if (medicines.length === 0) { medicinesGrid.innerHTML = '<p style="grid-column: 1/-1; text-align: center; padding: 30px 10px; color: #666; font-size: 0.95rem;">No se encontraron medicamentos</p>'; return; }
+            medicines.sort((a, b) => a.name.localeCompare(b.name));
+            medicines.forEach(med => { const card = createMedicineCard(med); medicinesGrid.appendChild(card); });
+        }
+        
+        function displayMedicinesForDeletion(medicines) {
+            deleteMedicinesGrid.innerHTML = '';
+            if (medicines.length === 0) { deleteMedicinesGrid.innerHTML = '<p style="grid-column: 1/-1; text-align: center; padding: 30px 10px; color: #666; font-size: 0.95rem;">No se encontraron medicamentos</p>'; return; }
+            medicines.sort((a, b) => a.name.localeCompare(b.name));
+            medicines.forEach(med => { const card = createMedicineCardForDeletion(med); deleteMedicinesGrid.appendChild(card); });
+        }
+        
+        function createMedicineCard(med) {
+            const card = document.createElement('div');
+            card.className = 'medicine-card';
+            let expiryClass = '';
+            let expiryText = med.expiry || 'No especificado';
+            if (med.expiry && med.expiry !== 'No tiene' && med.expiry !== 'No aplica') {
+                const today = new Date();
+                const expiryParts = med.expiry.split('/')[0];
+                let expiryDate = null;
+                const match = med.expiry.match(/(\d{1,2})\/(\d{4})/);
+                if (match) {
+                    const month = parseInt(match[1]);
+                    const year = parseInt(match[2]);
+                    if (month && year) expiryDate = new Date(year, month - 1, 1);
+                } else if (med.expiry.match(/^\d{4}$/)) {
+                    expiryDate = new Date(parseInt(med.expiry), 0, 1);
+                }
+                if (expiryDate) {
+                    const timeDiff = expiryDate.getTime() - today.getTime();
+                    const daysDiff = Math.ceil(timeDiff / (1000 * 3600 * 24));
+                    if (daysDiff < 0) { expiryClass = 'expired'; expiryText += ' (VENCIDO)'; }
+                    else if (daysDiff <= 90) { expiryClass = 'near-expiry'; expiryText += ` (${Math.ceil(daysDiff/30)} meses)`; }
+                }
+            }
+            const imageUrl = med.image || `https://via.placeholder.com/150x120/2e7d32/ffffff?text=${encodeURIComponent(med.name.substring(0,20))}`;
+            card.innerHTML = `
+                <div class="medicine-image"><img src="${imageUrl}" alt="${med.name}" onerror="this.src='https://via.placeholder.com/150x120/ccc/666?text=Sin+Imagen'"></div>
+                <div class="medicine-info">
+                    <div class="medicine-name">${med.name}</div>
+                    <div class="medicine-lab">${med.lab || 'Sin laboratorio'}</div>
+                    <div class="medicine-details">
+                        <div class="quantity-info"><span class="quantity-label">Cantidad:</span><span class="quantity-value">${med.quantity || 'No especificado'}</span></div>
+                        <div class="expiry-info"><span class="expiry-label">Vence:</span><span class="expiry-value ${expiryClass}">${expiryText}</span></div>
+                    </div>
+                    <button class="action-btn" onclick="openWithdrawModal(${med.id})"><i class="fas fa-prescription-bottle"></i> Retirar</button>
+                </div>
+            `;
+            return card;
+        }
+        
+        function createMedicineCardForDeletion(med) {
+            const card = document.createElement('div');
+            card.className = 'medicine-card';
+            let expiryClass = '';
+            let expiryText = med.expiry || 'No especificado';
+            if (med.expiry && med.expiry !== 'No tiene' && med.expiry !== 'No aplica') {
+                const today = new Date();
+                const match = med.expiry.match(/(\d{1,2})\/(\d{4})/);
+                let expiryDate = null;
+                if (match) {
+                    const month = parseInt(match[1]);
+                    const year = parseInt(match[2]);
+                    if (month && year) expiryDate = new Date(year, month - 1, 1);
+                } else if (med.expiry.match(/^\d{4}$/)) {
+                    expiryDate = new Date(parseInt(med.expiry), 0, 1);
+                }
+                if (expiryDate) {
+                    const timeDiff = expiryDate.getTime() - today.getTime();
+                    const daysDiff = Math.ceil(timeDiff / (1000 * 3600 * 24));
+                    if (daysDiff < 0) { expiryClass = 'expired'; expiryText += ' (VENCIDO)'; }
+                    else if (daysDiff <= 90) { expiryClass = 'near-expiry'; expiryText += ` (${Math.ceil(daysDiff/30)} meses)`; }
+                }
+            }
+            const imageUrl = med.image || `https://via.placeholder.com/150x120/2e7d32/ffffff?text=${encodeURIComponent(med.name.substring(0,20))}`;
+            card.innerHTML = `
+                <div class="delete-btn" onclick="openDeleteModal(${med.id})"><i class="fas fa-trash"></i></div>
+                <div class="medicine-image"><img src="${imageUrl}" alt="${med.name}" onerror="this.src='https://via.placeholder.com/150x120/ccc/666?text=Sin+Imagen'"></div>
+                <div class="medicine-info">
+                    <div class="medicine-name">${med.name}</div>
+                    <div class="medicine-lab">${med.lab || 'Sin laboratorio'}</div>
+                    <div class="medicine-details">
+                        <div class="quantity-info"><span class="quantity-label">Cantidad:</span><span class="quantity-value">${med.quantity || 'No especificado'}</span></div>
+                        <div class="expiry-info"><span class="expiry-label">Vence:</span><span class="expiry-value ${expiryClass}">${expiryText}</span></div>
+                    </div>
+                </div>
+            `;
+            return card;
+        }
+        
+        window.openWithdrawModal = function(medId) {
+            const med = medicinesData.find(m => m.id === medId);
+            if (!med) return;
+            document.getElementById('medicineName').value = med.name;
+            document.getElementById('currentQuantity').value = med.quantity || 'No especificado';
+            document.getElementById('expiryDate').value = med.expiry || 'No especificado';
+            document.getElementById('withdrawQuantity').value = '';
+            withdrawModal.style.display = 'flex';
+        };
+        
+        window.openDeleteModal = function(medId) {
+            if (currentUserRole !== 'admin') { showErrorNotification(); return; }
+            const med = medicinesData.find(m => m.id === medId);
+            if (!med) return;
+            medToDelete = med;
+            deleteMedName.textContent = med.name;
+            deleteModal.style.display = 'flex';
+        };
+        
+        function handleWithdraw(e) {
+            e.preventDefault();
+            const quantity = document.getElementById('withdrawQuantity').value.trim();
+            const medName = document.getElementById('medicineName').value;
+            const med = medicinesData.find(m => m.name === medName);
+            if (!med) return;
+            if (!quantity) { alert('Por favor ingrese la cantidad a retirar'); return; }
+            med.quantity = quantity;
+            displayMedicines(currentMedicines);
+            withdrawModal.style.display = 'none';
+            showSuccessNotification('Inventario actualizado correctamente');
+            checkNearExpiry();
+        }
+        
+        function handleAddMedicine(e) {
+            e.preventDefault();
+            if (currentUserRole !== 'admin') { showErrorNotification(); return; }
+            const name = document.getElementById('newMedName').value.trim();
+            const lab = document.getElementById('newMedLab').value.trim();
+            const quantity = document.getElementById('newMedQuantity').value.trim();
+            const unit = document.getElementById('newMedUnit').value;
+            const expiry = document.getElementById('newMedExpiry').value.trim();
+            if (!name) { alert('Por favor complete el nombre del medicamento'); return; }
+            const newMed = {
+                id: nextId++, name: name, lab: lab, quantity: quantity, unit: unit, expiry: expiry,
+                image: `https://via.placeholder.com/150x120/${unit==='pañal'?'81c784/1b5e20':unit==='insumo'?'81c784/1b5e20':'2e7d32/ffffff'}?text=${encodeURIComponent(name.substring(0,20))}`
+            };
+            medicinesData.push(newMed);
+            populateLabs();
+            showSuccessNotification('Medicamento agregado correctamente');
+            addMedicineForm.reset();
+            setActiveTab('inventory');
+        }
+        
+        function handleDeleteMedicine() {
+            if (!medToDelete) return;
+            const index = medicinesData.findIndex(m => m.id === medToDelete.id);
+            if (index !== -1) medicinesData.splice(index, 1);
+            populateLabs();
+            deleteModal.style.display = 'none';
+            medToDelete = null;
+            showSuccessNotification('Medicamento eliminado correctamente');
+            displayMedicinesForDeletion(medicinesData);
+            if (document.querySelector('.nav-tab.active').dataset.tab === 'inventory') displayMedicines(medicinesData);
+        }
+        
+        function checkNearExpiry() {
+            const today = new Date();
+            const nearExpiry = medicinesData.some(med => {
+                if (!med.expiry || med.expiry === 'No tiene' || med.expiry === 'No aplica') return false;
+                const match = med.expiry.match(/(\d{1,2})\/(\d{4})/);
+                let expiryDate = null;
+                if (match) {
+                    const month = parseInt(match[1]);
+                    const year = parseInt(match[2]);
+                    if (month && year) expiryDate = new Date(year, month - 1, 1);
+                } else if (med.expiry.match(/^\d{4}$/)) {
+                    expiryDate = new Date(parseInt(med.expiry), 0, 1);
+                }
+                if (expiryDate) {
+                    const timeDiff = expiryDate.getTime() - today.getTime();
+                    const daysDiff = Math.ceil(timeDiff / (1000 * 3600 * 24));
+                    return daysDiff > 0 && daysDiff <= 90;
+                }
+                return false;
+            });
+            if (nearExpiry) {
+                warningNotification.style.display = 'block';
+                setTimeout(() => { warningNotification.style.display = 'none'; }, 5000);
+            }
+        }
+        
+        function showSuccessNotification(message) {
+            successNotification.textContent = message;
+            successNotification.style.display = 'block';
+            setTimeout(() => { successNotification.style.display = 'none'; }, 3000);
+        }
+        
+        function showErrorNotification() {
+            errorNotification.style.display = 'block';
+            setTimeout(() => { errorNotification.style.display = 'none'; }, 3000);
+        }
+        
+        window.onload = initApp;
+        window.addEventListener('resize', function() { if (window.innerWidth > 768) sidebar.classList.add('active'); });
+    </script>
+</body>
+</html>
